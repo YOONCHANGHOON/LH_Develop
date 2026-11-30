@@ -36,8 +36,7 @@
 
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=20261122a" />
-  <link rel="stylesheet" href="check/check.css?v=20261112h" />
+  <link rel="stylesheet" href="style.css?v=20261130a" />
   <link rel="stylesheet" href="cheer/cheer.css?v=20261122b" />
 </head>
 <body>
@@ -102,7 +101,7 @@
   </div>
 
   <!-- 메뉴: 그림 바로 아래에 두고, 내려도 화면 위에 붙어 따라온다.
-       휴대폰은 핵심 4칸 + [전체](누르면 14개 펼침), PC(880px 이상)는 14개 한 줄 (11-07, 11-11 '등록 확인' 추가) -->
+       휴대폰은 핵심 4칸 + [전체](누르면 13개 펼침), PC(880px 이상)는 13개 한 줄 (11-07, 11-30 '등록 확인' 뺌) -->
   <nav class="tabs" id="tabs" aria-label="페이지 메뉴">
     <div class="container">
       <div class="tabs-key">
@@ -124,7 +123,6 @@
         <a href="#overview">사업 개요</a>
         <a href="#map">구역도</a>
         <a href="#submit">접수</a>
-        <a href="#check" data-track="nav-check">등록 확인</a>
         <a href="#faq">FAQ</a>
         <a href="#volunteer">봉사</a>
         <a href="#donation">후원</a>
@@ -210,69 +208,6 @@
           <span class="flyer-hero-go">전단 보기 · 내려받기 →</span>
         </span>
       </a>
-      <!-- 내 동의서 등록 조회하기(11-11): 집 고르기 + 휴대폰 번호 → Worker /api/lookup. 모양 check/check.css, 동작 check/app.js (check/ 페이지와 같은 마크업) -->
-      <section class="quick lk-home" id="check" aria-labelledby="check-title">
-        <!-- 사용법 만화 보기(11-12): 버튼 시안 ⑥ + 손가락 ⑤, 누르면 한 컷씩 넘기는 창(check/app.js) -->
-        <div class="lk-howto">
-          <p class="lk-howto-arr" aria-hidden="true">사용법은 여기! <b>▼</b></p>
-          <div class="lk-howto-bw">
-            <button type="button" class="lk-howto-btn" id="lk-howto-open" data-track="check-howto-open" aria-haspopup="dialog"><span class="lk-howto-label">📖 기능 사용법 보기</span><i>8컷</i></button>
-            <span class="lk-howto-hand" aria-hidden="true"><svg viewBox="0 0 22 26"><g fill="#5a3a22" stroke="#5a3a22" stroke-width="3.0" stroke-linejoin="round"><rect x="5" y=".8" width="4.4" height="15" rx="2.2"/><rect x="9.1" y="8.2" width="3.9" height="7.2" rx="1.95"/><rect x="12.8" y="9.2" width="3.8" height="6.6" rx="1.9"/><rect x="16.4" y="10.6" width="3.4" height="6" rx="1.7"/><rect x="5" y="12.2" width="14.8" height="9.6" rx="4"/></g><g fill="#f6c7a1"><rect x="5" y=".8" width="4.4" height="15" rx="2.2"/><rect x="9.1" y="8.2" width="3.9" height="7.2" rx="1.95"/><rect x="12.8" y="9.2" width="3.8" height="6.6" rx="1.9"/><rect x="16.4" y="10.6" width="3.4" height="6" rx="1.7"/><rect x="5" y="12.2" width="14.8" height="9.6" rx="4"/></g><path d="M9.3 12.2V14.4M13 13V15M16.6 13.8V15.8M6.2 19.2Q9.4 18.6 12.8 15.8" fill="none" stroke="#5a3a22" stroke-width="1.12" stroke-linecap="round"/></svg></span>
-          </div>
-        </div>
-        <p class="quick-title" id="check-title">내 동의서 등록 조회하기</p>
-        <p class="lk-lead">동의서가 명단에 등록됐는지 주소와 휴대폰 번호로 확인하실 수 있습니다. 둘 다 맞을 때만 알려 드리고, 다른 분의 이름·주소·번호는 보이지 않습니다.</p>
-        <div class="lk">
-          <section class="lk-caution" aria-label="확인 전에 읽어 주세요">
-            <p class="lk-caution-title">⚠️ 확인 전에 읽어 주세요</p>
-            <ol>
-              <li>등록 여부는 <strong>동의서를 내실 때 적은 전화번호</strong>로 찾습니다. 그때 가족 전화번호를 적으셨다면 <strong>가족분 번호</strong>를 넣어 주세요.</li>
-              <li>받은 동의서는 추진위원회가 <strong>매일 저녁에 합산</strong>합니다. 오늘 제출한 동의서는 <strong>저녁 9시 이후</strong> 확인해 주세요.</li>
-              <li>만약 동의서를 제출했는데 <strong>2일 이상 확인이 되지 않으면</strong> 카카오톡방에 문의 한번 해 주세요. 확인해 드리겠습니다.</li>
-            </ol>
-            <p class="lk-contact"><a data-track="check-kakao-caution" href="https://open.kakao.com/o/gW0je9He" target="_blank" rel="noopener noreferrer">주민 카카오톡방</a> · 비밀번호 1016</p>
-          </section>
-
-          <form class="lk-step" id="lk-find" autocomplete="off">
-            <p class="lk-h"><b>1</b>우리 집 찾기</p>
-            <div class="lk-row">
-              <input id="lk-q" type="text" enterkeyhint="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lk-ac" placeholder="예: 346-85 · 곰달래로19나길 15 · 다솜" aria-label="지번, 도로명 주소 또는 건물 이름" />
-              <button class="lk-btn" type="submit" data-track="check-find">찾기</button>
-            </div>
-            <ul class="lk-ac" id="lk-ac" role="listbox" aria-label="주소 후보" hidden></ul>
-            <p class="lk-hint">지번, 도로명 주소, 건물 이름 중 아무거나 넣으세요.</p>
-            <p class="lk-msg" id="lk-find-msg" hidden></p>
-          </form>
-
-          <section class="lk-step" id="lk-unit" hidden>
-            <p class="lk-h"><b>2</b>호 고르기</p>
-            <select id="lk-bsel" aria-label="건물" hidden></select>
-            <p class="lk-bname" id="lk-bname"></p>
-            <select id="lk-usel" aria-label="호"></select>
-            <p class="lk-hint" id="lk-uhint" hidden>이 건물은 호수 없이 소유자별로 적혀 있습니다. 바로 휴대폰 번호를 넣어 주세요.</p>
-          </section>
-
-          <form class="lk-step" id="lk-phone" hidden autocomplete="off">
-            <p class="lk-h"><b>3</b>휴대폰 번호</p>
-            <div class="lk-tel">
-              <span class="lk-pre">010</span>-
-              <input id="lk-p1" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="휴대폰 번호 가운데 4자리" />-
-              <input id="lk-p2" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="휴대폰 번호 끝 4자리" />
-            </div>
-            <p class="lk-hint">동의서를 내실 때 적으신 번호를 넣어 주세요. 가족 번호를 적으셨다면 가족분 번호를 넣으시면 됩니다.</p>
-            <p class="lk-msg lk-err" id="lk-perr" hidden></p>
-            <button class="lk-btn lk-primary" type="submit" id="lk-go" data-track="check-submit">등록 확인하기</button>
-          </form>
-
-          <div class="lk-result" id="lk-result" role="status" aria-live="polite" hidden></div>
-
-          <ul class="lk-note">
-            <li>추진위원회가 정리한 명단 기준이며, 국토교통부의 공식 확인은 아닙니다.</li>
-            <li>번호를 여러 번 틀리면 그날은 확인이 막힙니다.</li>
-            <li>확인이 안 되시면 추진위원장님께 <a data-track="check-sms-note" href="sms:010-8367-2346">문자</a>(010-8367-2346)로 주소(번지·호수)와 성함을 보내 주세요.</li>
-          </ul>
-        </div>
-      </section>
       <section class="quick intent-hero" id="intent" aria-labelledby="intent-title">
         <p class="quick-title" id="intent-title">지난 공모 사전의향률 · 강서구청 자료</p>
         <p class="intent-lead">우리 구역(⑥ 화곡1동 422번지 일대)은 <strong>12%</strong>로 가점 <strong>+5.5점</strong>이었습니다. 30%를 넘긴 구역은 <strong>+9.5~10점</strong>을 받았습니다.</p>
@@ -299,7 +234,7 @@
           <div><dt>국토부</dt><dd>구역별 보류 사유는 공개하지 않았습니다. 선정되지 않은 곳은 <strong>주민 의향률 확보, 지구계 변경 등 보완</strong> 후 다시 신청할 수 있다고 안내했습니다.</dd></div>
           <div><dt>추진위</dt><dd>주변에 도로가 많아 <strong>진입로는 문제가 아니라고</strong> 보고, <strong>낮은 동의율(12%)을 보완</strong>해야 한다고 판단합니다. 5년 이상 우리 구역을 맡아 오신 추진위원장님도 다른 구역보다 여러 면에서 유리하다고 보십니다.</dd></div>
           <div><dt>블로그</dt><dd>재개발 전문 블로거는 이 결과를 <strong>&ldquo;의향률만 채우면 다른 조건은 괜찮다는 뜻&rdquo;</strong>으로 해석했습니다. <span>개인 분석이라 참고로만 봐 주세요.</span></dd></div>
-          <div><dt>그래서</dt><dd>지금 주민이 직접 바꿀 수 있는 것은 <strong>동의율</strong>입니다. 지난 공모에서 30%를 넘긴 구역은 가점 <strong>+9.5~10점</strong>(우리 +5.5점)을 받았고, 추진위의 <strong class="goal-done">1차 목표 30%는 11/22에 넘었고</strong>, 이제 <strong>2차 목표 40% 이상</strong>을 향해 갑니다.</dd></div>
+          <div><dt>그래서</dt><dd>지금 주민이 직접 바꿀 수 있는 것은 <strong>동의율</strong>입니다. 지난 공모에서 30%를 넘긴 구역은 가점 <strong>+9.5~10점</strong>(우리 +5.5점)을 받았고, 추진위의 <strong class="goal-done">1차 목표 30%는 11/19에 넘었고</strong>, 이제 <strong>2차 목표 40% 이상</strong>을 향해 갑니다.</dd></div>
         </dl>
         <p class="intent-note">구역계 보완 여부는 아직 확정된 것이 없습니다. 투자·매매를 권하는 글이 아닙니다. <a href="#hold-reason" data-track="why-hold-reason">추진위 판단 자세히</a> · <a href="#blog-analysis" data-track="why-hold-blog">블로그 분석 자세히</a></p>
       </section>
@@ -378,8 +313,8 @@
                 <li class="must"><span>준비물</span> <strong>주민등록증</strong>만 가져오시면 됩니다. 등기부등본은 접수처(유림부동산)에서 준비해 드립니다. (서류별 설명은 <a href="#documents">제출 서류</a>)</li>
                 <li class="must"><span>공유지분</span> <strong>공유지분자(공동명의)이신 경우, 두 분 모두의 주민등록증이 필요합니다.</strong> 두 분이 함께 방문해 주세요.</li>
                 <li><span>이미 내신 분</span> 지난 4월에 동의서를 내신 분은 다시 내실 필요가 없습니다.</li>
-                <li><span>접수 확인</span> 내 동의서가 등록됐는지 첫 화면 <a data-track="check-consent" href="#check"><strong>내 동의서 등록 조회하기</strong></a>에서 <strong>주소와 휴대폰 번호</strong>로 바로 확인하실 수 있습니다. 확인이 안 되시면 추진위원장님께 <a data-track="sms-consent-check" href="sms:010-8367-2346"><strong>문자</strong></a>로 <strong>주소(번지·호수)와 성함</strong>을 보내 주세요. (동의 여부는 개인정보라 카톡방이 아닌 문자로 한 분씩 알려 드립니다)</li>
-                <li><span>동의 현황</span> <a href="volunteer/">번지별 동의 현황 보기</a> (실시간 업데이트 중 · 아직 기록되지 않은 동의서가 있을 수 있으며, 순차적으로 추가됩니다)</li>
+                <li><span>접수 확인</span> 내 동의서가 접수됐는지 궁금하시면 추진위원장님께 <a data-track="sms-consent-check" href="sms:010-8367-2346"><strong>문자</strong></a>로 <strong>주소(번지·호수)와 성함</strong>을 보내 주세요. (동의 여부는 개인정보라 카톡방이 아닌 문자로 한 분씩 알려 드립니다)</li>
+                <li><span>동의 현황</span> <a href="volunteer/">번지별 동의 현황 보기</a> (실시간 업데이트 중 · 아직 명부에 적히지 않은 동의서는 순차적으로 추가됩니다)</li>
               </ul>
               <details class="nb-more">
                 <summary>자세히 보기 (눌러서 열기)</summary>
@@ -400,11 +335,10 @@
             <summary>
               <span class="nb-num">②</span>
               <span class="nb-title">홈페이지 이용 안내 · 건의사항</span>
-              <span class="nb-meta">내 동의서 등록 조회하기하는 법 · 의견 남기기(익명)</span>
+              <span class="nb-meta">번지별 동의 현황 보는 법 · 의견 남기기(익명)</span>
             </summary>
             <div class="nb-body">
               <ul class="nb-key">
-                <li><span>등록 확인</span> 첫 화면의 <a href="#check">내 동의서 등록 조회하기</a>에서 집(지번·호수)을 고르고 동의서에 적으신 휴대폰 번호를 넣으면, 동의서가 명단에 등록됐는지 알려 드립니다. 다른 분의 정보는 보이지 않습니다.</li>
                 <li><span>번지별 현황</span> <a href="volunteer/">번지별 동의 현황</a>에서 구역도와 &lsquo;이번 주 우선순위&rsquo;(동의율 낮은 구역부터)를 보실 수 있습니다. <span class="goal-done">1차 목표 30%는 넘었고</span>, 2차 목표는 동의율 <strong>40% 이상</strong>입니다.</li>
                 <li><span>건의사항</span> 홈페이지나 사업 진행에 대해 불편한 점, 있었으면 하는 기능, 궁금한 점은 <a data-track="feedback-notice" href="https://docs.google.com/forms/d/e/1FAIpQLSfRMDAkaPou5mFLzpERMNLMvjNURSSbVXI32zcRo4SdKUWR3g/viewform" target="_blank" rel="noopener noreferrer"><strong>건의사항 남기기</strong></a>로 보내 주세요. 익명이고 로그인 없이 1분이면 됩니다. 당장 다 반영하지는 못하더라도 하나씩 차근차근 개선하겠습니다.</li>
                 <li class="must"><span>꼭 읽어 주세요</span> 건의사항에는 <strong>이름·주소·연락처를 적지 마세요.</strong> 익명이라 따로 답장은 어렵고, 자주 나오는 내용은 <a href="#faq">FAQ</a>와 주민 카톡방에 반영해 알려 드립니다. 답변이 꼭 필요하시면 주민 카톡방이나 추진위원장님 <a data-track="sms-feedback" href="sms:010-8367-2346">문자</a>(<span class="tel">010-8367-2346</span>)로 문의해 주세요.</li>
@@ -437,7 +371,7 @@
             <div class="nb-body">
               <iframe class="nb-consent" id="consent-status" src="volunteer/" title="번지별 동의 현황" loading="lazy"></iframe>
               <p>9/30 후보지 발표에서 우리 구역(강서6)은 <strong>&lsquo;보류&rsquo;</strong>로 안내되었습니다 (탈락 아님). 내년 상반기에 추가 공모가 예정되어 있습니다.
-              <strong class="goal-done">1차 목표 30%를 넘었습니다</strong>(11/22). 이제 동의율 <strong>40% 이상</strong>을 2차 목표로 하고 있습니다. (<a href="#intent">지난 공모 12%</a>) <a href="volunteer/">번지별 동의 현황 보기</a></p>
+              <strong class="goal-done">1차 목표 30%를 넘었습니다</strong>(11/19). 이제 동의율 <strong>40% 이상</strong>을 2차 목표로 하고 있습니다. (<a href="#intent">지난 공모 12%</a>) <a href="volunteer/">번지별 동의 현황 보기</a></p>
               <div class="intent" id="intent-table">
                 <h3 id="intent-table-title">지난 공모 사전의향률: 우리 구역은 12%였습니다</h3>
                 <p>지난 국토교통부 공모에 강서구에서는 화곡동 일대 7개 구역이 신청했습니다. 강서구청이 정리한 신청 현황을 보면
@@ -550,7 +484,7 @@
           <div class="alert-body">
             <h3>지난 4월에 동의서를 내신 분은 다시 내실 필요가 없습니다</h3>
             <p>
-              아직 제출하지 않으신 분들만 이번 기간(11월 30일까지)에 주민등록증을 가져와 접수해 주세요. 4월에 내셨는지 기억이 안 나시면 첫 화면 <a data-track="check-consent-april" href="#check">내 동의서 등록 조회하기</a>에서 확인하시거나, 추진위원장님께 <a data-track="sms-consent-check-april" href="sms:010-8367-2346">문자</a>로 주소(번지·호수)와 성함을 보내 주세요.
+              아직 제출하지 않으신 분들만 이번 기간(11월 30일까지)에 주민등록증을 가져와 접수해 주세요. 4월에 내셨는지 기억이 안 나시면 추진위원장님께 <a data-track="sms-consent-check-april" href="sms:010-8367-2346">문자</a>로 주소(번지·호수)와 성함을 보내 주세요.
             </p>
           </div>
         </div>
@@ -731,7 +665,7 @@
             <span class="step-num">1</span>
             <div>
               <h3>우리 집 확인</h3>
-              <p>첫 화면 <a href="#check">내 동의서 등록 조회하기</a>의 &lsquo;우리 집 찾기&rsquo;에 지번이나 도로명 주소를 넣으면 구역 안인지 알려 드립니다.</p>
+              <p><a href="volunteer/">번지별 동의 현황</a>의 &lsquo;우리 집 동의율 찾기&rsquo;에 지번이나 도로명 주소를 넣으면 구역 안인지 알려 드립니다.</p>
             </div>
           </li>
           <li>
@@ -890,7 +824,7 @@
           </details>
           <details class="faq-item">
             <summary>제가 동의서를 냈는지 확인할 수 있나요?</summary>
-            <div class="faq-answer">네. 첫 화면 <a data-track="check-consent-faq" href="#check"><strong>내 동의서 등록 조회하기</strong></a>에서 집(지번·호수)을 고르고 동의서에 적으신 <strong>휴대폰 번호</strong>를 넣으시면 명단에 등록됐는지 바로 알려 드립니다. 4월에 내신 분도 확인됩니다. 집과 번호가 둘 다 맞을 때만 알려 드리고, 다른 분의 이름·주소·번호는 보이지 않습니다. 확인이 안 되시면 추진위원장님께 <a data-track="sms-consent-check-faq" href="sms:010-8367-2346"><strong>문자</strong></a>(<span class="tel">010-8367-2346</span>)로 <strong>주소(번지·호수)와 성함</strong>을 보내 주세요. 동의 여부는 카톡방에서 공개로 알려 드리지 않습니다.</div>
+            <div class="faq-answer">네. 추진위원장님께 <a data-track="sms-consent-check-faq" href="sms:010-8367-2346"><strong>문자</strong></a>(<span class="tel">010-8367-2346</span>)로 <strong>주소(번지·호수)와 성함</strong>을 보내 주시면 확인해 드립니다. 4월에 내신 분도 확인됩니다. 동의 여부는 카톡방에서 공개로 알려 드리지 않습니다.</div>
           </details>
           <details class="faq-item">
             <summary>등기부등본은 제출해야 하나요, 확인만 하나요?</summary>
@@ -1067,8 +1001,7 @@
     </div>
   </footer>
 
-  <script src="volunteer/core.js?v=20261122a"></script>
-  <script src="check/app.js?v=20261112g"></script>
+  <script src="volunteer/core.js?v=20261130a"></script>
   <script src="cheer/cheer.js?v=20261122b" defer></script>
   <script>
     // Scroll reveal
@@ -1109,24 +1042,16 @@
       document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') setOpen(false); });
     })();
 
-    // '지난 공모' 상자의 '지금 N%': 동의 현황 페이지(volunteer/)와 같은 주소 대응표·공개 집계 시트로 전체 동의율을 계산한다.
-    // (11-11 '우리 집 동의율 찾기' 칸을 '내 동의서 등록 조회하기'으로 바꾸면서 이 숫자 계산만 남김)
+    // '지난 공모' 상자의 '지금 N%': 동의 현황 페이지(volunteer/) 맨 위 숫자와 같은 계산(지난 공모 190명 + 이번 명부, volunteer/core.js)
     (function () {
       var now = document.getElementById('intent-now');
-      if (!now || typeof fetchSheet !== 'function') return;
-      fetch('volunteer/addr.json?v=20261127a').then(function (r) { return r.json(); }).then(function (d) {
-        return fetchSheet('volunteer/').then(function (csv) {
-          // 지도에 있는 구역(대응표의 구역)만 센다 — 동의 현황 페이지 맨 위 숫자와 같아지게
-          var zones = {}, byId = {};
-          Object.keys(d.lots).forEach(function (k) { zones[d.lots[k]] = 1; });
-          parseCsv(csv).forEach(function (r) { if (zones[r.id]) byId[r.id] = r; });
-          var t = 0, a = 0;
-          Object.keys(byId).forEach(function (k) { if (has(byId[k])) { t += byId[k].total; a += byId[k].agree; } });
-          if (t) now.textContent = fmt(a / t * 100);
-          // 30% 축하 띠(cheer/cheer.js)가 같은 숫자로 판단하게 넘겨준다
-          window.CONSENT = { a: a, t: t };
-          window.dispatchEvent(new Event('consent-rate'));
-        });
+      if (!now || typeof fetchRates !== 'function') return;
+      fetchRates().then(function (d) {
+        var sum = totals(d.rows, d.tally);
+        if (sum.total) now.textContent = fmt(sum.agree / sum.total * 100);
+        // 30% 축하 띠(cheer/cheer.js)가 같은 숫자로 판단하게 넘겨준다
+        window.CONSENT = { a: sum.agree, t: sum.total };
+        window.dispatchEvent(new Event('consent-rate'));
       }).catch(function () { now.textContent = '(불러오지 못함)'; });
     })();
 

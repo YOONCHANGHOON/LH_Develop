@@ -1,4 +1,4 @@
-// 시트 읽기·집계·주소 판정(SHEET_CSV_URL, TARGET1·TARGET, needText, parseCsv, has, shown, pct, fmt, resolveAddr …)은 core.js
+// 시트 읽기·집계·주소 판정(fetchRates, totals, TARGET1·TARGET, needText, has, shown, pct, fmt, resolveAddr …)은 core.js
 const MIN_RATE = 10; // 신청 가능 기준(%)
 
 const NS = "http://www.w3.org/2000/svg";
@@ -163,9 +163,7 @@ function drawRank(rows) {
 }
 
 function drawSummary(rows) {
-  rows = rows.filter(has);
-  const total = rows.reduce((s, r) => s + r.total, 0);
-  const agree = rows.reduce((s, r) => s + r.agree, 0);
+  const { total, agree } = totals(rows, TALLY);
   const rate = total ? (agree / total) * 100 : 0, passed = rate >= TARGET1;
   $("total-rate").textContent = total ? fmt(rate) : "–";
   // 막대 끝 = 2차 목표(40%). 1차(30%)까지는 금색(달성), 그 뒤는 초록. 30%를 넘으면 금색 '1차 달성' 도장
@@ -179,19 +177,18 @@ function drawSummary(rows) {
   $("goal-cap").innerHTML = passed ? `<b class="gold">${TARGET1}% ✓</b> · 다음 <b>${TARGET}%</b>` : `1차 목표 ${TARGET1}% 이상`;
   $("total-count").textContent = total ? `${agree} / ${total}` : "–";
   $("to-target").textContent = total ? `${Math.max(0, Math.ceil((total * TARGET) / 100) - agree)}명` : "–";
-  const dates = rows.map((r) => r.date).filter(Boolean).sort();
-  $("updated").textContent = DEMO ? "데모 화면 · 실제 데이터가 아닙니다"
-    : !rows.length ? "아직 입력된 동의 현황이 없습니다"
-    : dates.length ? `마지막 갱신 ${dates[dates.length - 1]}`
-    : SHEET_CSV_URL ? `시트 입력이 30초 안에 자동 반영됩니다 · 마지막 확인 ${new Date().toTimeString().slice(0, 5)}` : "";
+  if (DEMO) { $("updated").textContent = "데모 화면 · 실제 데이터가 아닙니다"; return; }
+  const t = TALLY, last = t.points[t.points.length - 1];
+  $("updated").textContent = `명부 ${shortDay(last.day)} 접수분까지 · 마지막 확인 ${new Date().toTimeString().slice(0, 5)}`;
+  $("formula").textContent = `동의율 = (지난 공모 ${t.first}명 + 이번 명부 ${t.roster}명) ÷ 소유자 ${total.toLocaleString()}명. ` +
+    `번지별 동의율은 명부에 적힌 지번으로 나눈 값입니다.` + (t.unknown ? ` 지번으로 번지를 알 수 없는 ${t.unknown}명은 전체에만 들어갑니다.` : "");
 }
 
 // ─── 전체 동의율 추이 ───
-// 저장된 점(/api/trend: 동의 수가 바뀐 날만)에 지금 시트 값을 끝점으로 붙여 그린다. 못 읽으면 칸 전체를 숨긴 채 둔다.
+// 점 = 지난 공모 190명에서 시작해 명부 '날짜' 칸대로 더한 값(/api/trend). 동의서가 들어온 날만 있다.
 // 모든 점을 지금 소유자 수로 나눠서, 분모가 바뀌어도 선이 튀지 않는다.
 const TREND_END = "2026-11-30"; // 접수 마감 (11/19에서 1차 연장)
-let TREND = null, TREND_ROWS = null, TREND_KEY = "";
-const TREND_READY = DEMO ? Promise.resolve() : fetch("../api/trend").then((r) => r.json()).then((d) => { TREND = d.points; }).catch(() => {});
+let TALLY = null, TREND_ROWS = null, TREND_KEY = "";
 const shortDay = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 function mk(name, attrs, text) {
   const e = document.createElementNS(NS, name);
@@ -202,10 +199,8 @@ function mk(name, attrs, text) {
 
 function drawTrend(rows) {
   TREND_ROWS = rows;
-  rows = rows.filter(has);
-  const total = rows.reduce((s, r) => s + r.total, 0);
-  const agree = rows.reduce((s, r) => s + r.agree, 0);
-  if (!TREND || !TREND.length || !total) return;
+  const { total, agree } = totals(rows, TALLY);
+  if (!TALLY || !total) return;
   $("trend").hidden = false;
   const plot = $("trend-plot");
   const W = plot.clientWidth || 340, H = 176;
@@ -213,13 +208,7 @@ function drawTrend(rows) {
   if (key === TREND_KEY) return; // 30초마다 다시 읽어도 값이 같으면 그대로 둔다
   TREND_KEY = key;
 
-  const today = new Date(Date.now() + (9 - 6) * 3600e3).toISOString().slice(0, 10); // 새벽 6시 전은 전날로 친다(worker.js 의 trendDay 와 같게)
-  const pts = TREND.map((p) => ({ ...p }));
-  const end = pts[pts.length - 1];
-  if (end.agree !== agree) {
-    if (end.day === today) end.agree = agree;
-    else pts.push({ day: today, agree });
-  }
+  const pts = TALLY.points;
   const rate = (p) => (p.agree / total) * 100;
   const ms = (d) => Date.parse(d + "T00:00:00Z");
   const L = 36, R = 12, T = 22, B = 24;
@@ -243,28 +232,30 @@ function drawTrend(rows) {
   }
   const DAY = 864e5;
   for (let t = x0; X(t) < W - R - 90; t += 7 * DAY) { // 오른쪽 끝 날짜 글자와 겹치지 않는 데까지
-    svg.append(mk("text", { x: X(t), y: H - 6, "text-anchor": t === x0 ? "start" : "middle" }, shortDay(new Date(t).toISOString().slice(0, 10))));
+    svg.append(mk("text", { x: X(t), y: H - 6, "text-anchor": "middle" }, shortDay(new Date(t).toISOString().slice(0, 10))));
   }
   const endLabel = shortDay(new Date(x1).toISOString().slice(0, 10)) + (x1 === ms(TREND_END) ? " 마감" : "");
   svg.append(mk("text", { x: W - R, y: H - 6, "text-anchor": "end" }, endLabel));
 
   const px = (p) => X(ms(p.day)), py = (p) => Y(rate(p));
-  // 앞 기록보다 늘어난 인원. 하루 넘게 비어 있으면 며칠 치인지 같이 적는다
-  const gain = (i) => {
-    if (!i) return "";
-    const g = pts[i].agree - pts[i - 1].agree, days = Math.round((ms(pts[i].day) - ms(pts[i - 1].day)) / DAY);
-    return `${g > 0 ? "+" : ""}${g}명${days > 1 ? ` (${days}일)` : ""}`;
-  };
+  // 그날 명부에 적힌 인원
+  const gain = (i) => (i ? `+${pts[i].agree - pts[i - 1].agree}명` : "");
   svg.append(mk("polyline", { class: "line", points: pts.map((p) => `${px(p)},${py(p)}`).join(" ") }));
   // 기록이 있는 날마다 점. 하루 간격이 12px 남짓이라 흰 테두리 없이 작게 찍고, 끝점만 크게
   pts.slice(0, -1).forEach((p) => svg.append(mk("circle", { class: "pt", cx: px(p), cy: py(p), r: 3 })));
   svg.append(mk("circle", { class: passed ? "dot done" : "dot", cx: px(lastP), cy: py(lastP), r: 4 }));
   // 시작점과 끝점에만 숫자를 붙인다. 끝점 오른쪽에 자리가 없으면 왼쪽 위로
-  if (pts.length > 1) svg.append(mk("text", { x: px(first), y: py(first) + 18 }, fmt(rate(first))));
+  if (pts.length > 1) svg.append(mk("text", { x: px(first), y: py(first) + 18 < H - B - 4 ? py(first) + 18 : py(first) - 15 }, fmt(rate(first)))); // 아래쪽 날짜 글자와 겹치면 점 위로
   const roomy = px(lastP) + 96 < W - R;
   // 끝점이 목표선(30%·40%) 바로 위에 있으면 숫자가 선에 걸리므로, 오른쪽에 자리가 있어도 선 위로 올린다
   const onGoal = [TARGET1, TARGET].some((v) => Math.abs(py(lastP) - Y(v)) < 12);
-  const endY = roomy && !onGoal ? py(lastP) + 5 : Math.max(14, py(lastP) - 28);
+  let endY = roomy && !onGoal ? py(lastP) + 5 : Math.max(14, py(lastP) - 28);
+  // 두 줄 글자(위 14px~아래 22px)가 목표선에 걸리면 점 아래로, 점 바로 밑에도 선이 있으면 그 선 밑으로 내린다
+  const goalYs = [TARGET1, TARGET].map(Y);
+  if (!roomy && goalYs.some((y) => y > endY - 14 && y < endY + 22)) {
+    endY = py(lastP) + 22;
+    goalYs.sort((a, b) => a - b).forEach((y) => { if (y > endY - 16 && y < endY + 22) endY = y + 27; });
+  }
   const endText = mk("text", { x: px(lastP) + (roomy ? 10 : -6), y: endY, "text-anchor": roomy ? "start" : "end", class: "end" }, fmt(rate(lastP)));
   endText.append(mk("tspan", { class: "sub", dx: 5 }, `${lastP.agree}명`));
   svg.append(endText);
@@ -333,19 +324,20 @@ window.addEventListener("resize", () => { if (TREND_ROWS) drawTrend(TREND_ROWS);
 
 async function load() {
   try {
-    const [blocks, csv] = await Promise.all([
+    const [blocks, rates] = await Promise.all([
       fetch("blocks.json", { cache: "no-cache" }).then((r) => r.json()),
-      fetchSheet(""),
+      DEMO ? { rows: [], tally: null } : fetchRates(),
     ]);
+    TALLY = rates.tally;
     // 지도에 있는 구역만 쓰고, 시트에 빠진 구역은 빈 줄로 채운다
-    const got = Object.fromEntries(parseCsv(csv).map((r) => [r.id, r]));
+    const got = Object.fromEntries(rates.rows.map((r) => [r.id, r]));
     let rows = Object.keys(blocks.labels).sort().map((id) => got[id] || { id, total: 0, agree: 0, date: "", memo: "" });
     if (DEMO) rows = applyDemo(rows);
     const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
     BYID = byId;
     if (LAST) showAddr(LAST, false); // 열어 둔 조회 결과도 새 숫자로(확대 위치는 그대로)
     drawSummary(rows);
-    TREND_READY.then(() => drawTrend(rows));
+    drawTrend(rows);
     drawMap(blocks, byId);
     drawRank(rows);
     markActive(); // 새로 그려도 선택한 번지 강조 유지
@@ -472,6 +464,6 @@ const VB = [960, 720];
 const BADGE = [58, 36]; // 배지 크기(화면 px). 바꾸면 blocks.json 배지 위치도 다시 계산해야 겹치지 않는다.
 setupZoom();
 load();
-// 시트에 입력한 값이 새로고침 없이 보이도록: 30초마다, 그리고 다른 앱에서 돌아왔을 때 다시 읽는다.
+// 명부에 새로 적은 값이 새로고침 없이 보이도록: 30초마다(명부는 서버가 2분 간격으로 읽음), 그리고 다른 앱에서 돌아왔을 때 다시 읽는다.
 setInterval(() => { if (document.visibilityState === "visible") load(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
