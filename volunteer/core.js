@@ -1,10 +1,9 @@
 // 동의 현황 페이지(app.js)와 홈 첫 화면의 '우리 집 동의율 찾기'가 같이 쓰는 집계·주소 판정.
 // 화면을 그리는 코드는 넣지 않는다.
 
-// 봉사자가 입력하는 구글 시트(링크 공유)의 CSV 내보내기 주소. 시트를 고치면 새로고침 때 바로 반영된다.
-// 비워 두거나 시트를 못 읽으면 같은 폴더의 data.csv를 읽는다.
+// 번지별 소유자 수를 읽는 구글 시트(링크 공유)의 CSV 내보내기 주소. 동의 수는 여기서 쓰지 않는다(11/30부터 /api/trend 의 합산 값).
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1yUVzLTEaM0V595PcRu2vUfJWPJzQBDn40beLnsTZO88/export?format=csv&gid=0";
-const TARGET1 = 30; // 1차 목표 동의율(%) — 30% 이상 가산점. 11/22 전체 30% 넘음 → 금색 '달성' 표시
+const TARGET1 = 30; // 1차 목표 동의율(%) — 30% 이상 가산점. 11/19 전체 30% 넘음 → 금색 '달성' 표시
 const TARGET = 40;  // 지금 목표(2차, %). 남은 인원·막대 끝·그래프 점선이 이 값 기준
 
 // 여러 사람이 손으로 입력하는 시트라 값을 너그럽게 읽는다: 따옴표 안 쉼표, "12명"·"1,234" 같은 숫자, "346 a"·"346a번지" 같은 번지.
@@ -33,11 +32,18 @@ function parseCsv(text) {
   return lines.slice(h + 1).map((c) => ({ id: normId(c[0]), total: num(at(c, ci.total)), agree: num(at(c, ci.agree)),
     date: at(c, ci.date), memo: at(c, ci.memo) })).filter((r) => r.id);
 }
-// 공개 집계 시트를 읽는다. 못 읽으면 base 폴더(동의 현황 페이지 기준 상대 경로)의 data.csv로 대신한다.
-function fetchSheet(base) {
-  const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
-  const local = () => get(`${base}data.csv?t=${Date.now()}`);
-  return SHEET_CSV_URL ? get(`${SHEET_CSV_URL}${SHEET_CSV_URL.includes("?") ? "&" : "?"}t=${Date.now()}`).catch(local) : local();
+// 소유자 수(공개 집계 시트)에 동의 수(/api/trend = 지난 공모 190명 + 이번 명부 줄 수)를 붙인다.
+// tally = { points: 날짜별, first: 지난 공모, roster: 이번 명부, zones: 번지별, unknown: 번지 미확인 }
+async function fetchRates() {
+  const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r; });
+  const [csv, tally] = await Promise.all([get(`${SHEET_CSV_URL}&t=${Date.now()}`).then((r) => r.text()), get("/api/trend").then((r) => r.json())]);
+  // 시트의 '합계' 줄은 구역이 아니라서 뺀다
+  return { rows: parseCsv(csv).filter((r) => r.id in tally.zones).map((r) => ({ ...r, agree: tally.zones[r.id] })), tally };
+}
+// 전체 = 번지별 합 + 번지 미확인. 소유자 수는 구역 합
+function totals(rows, tally) {
+  rows = rows.filter(has);
+  return { total: rows.reduce((s, r) => s + r.total, 0), agree: rows.reduce((s, r) => s + r.agree, 0) + (tally ? tally.unknown : 0) };
 }
 
 // 자료 있음 = 소유자 수가 있고 한 번이라도 갱신됨.
@@ -48,7 +54,7 @@ const shown = (r) => has(r) && !(r.total < SMALL && (r.agree === 0 || r.agree >=
 const pct = (r) => (r.total ? (r.agree / r.total) * 100 : 0);
 const fmt = (n) => (Math.round(n * 10) / 10).toString() + "%";
 
-// 우리 집 동의율 찾기: 지번이나 도로명 주소 → 구역(addr.json 대응표) → 그 구역 동의율(공개 집계 시트).
+// 우리 집 동의율 찾기: 지번이나 도로명 주소 → 구역(addr.json 대응표) → 그 구역 동의율.
 // 집별 동의 여부는 다루지 않고, 소유자가 적은 구역의 0%·100%는 지도와 똑같이 가린다.
 const BASES = ["343", "344", "345", "346", "347", "348", "422", "423", "426"];
 function resolveAddr(q, addr) {
