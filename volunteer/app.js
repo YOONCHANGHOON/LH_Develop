@@ -187,7 +187,6 @@ function drawSummary(rows) {
 // ─── 전체 동의율 추이 ───
 // 점 = 지난 공모 190명에서 시작해 명부 '날짜' 칸대로 더한 값(/api/trend). 동의서가 들어온 날만 있다.
 // 모든 점을 지금 소유자 수로 나눠서, 분모가 바뀌어도 선이 튀지 않는다.
-const TREND_END = "2026-11-30"; // 접수 마감 (11/19에서 1차 연장)
 let TALLY = null, TREND_ROWS = null, TREND_KEY = "";
 const shortDay = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 function mk(name, attrs, text) {
@@ -212,7 +211,7 @@ function drawTrend(rows) {
   const rate = (p) => (p.agree / total) * 100;
   const ms = (d) => Date.parse(d + "T00:00:00Z");
   const L = 36, R = 12, T = 22, B = 24;
-  const x0 = ms(pts[0].day), x1 = Math.max(ms(TREND_END), ms(pts[pts.length - 1].day));
+  const x0 = ms(pts[0].day), x1 = ms(pts[pts.length - 1].day);
   const X = (t) => L + ((t - x0) / (x1 - x0)) * (W - L - R);
   const yMin = 10, yMax = Math.max(TARGET, Math.ceil(Math.max(...pts.map(rate)) / 10) * 10);
   const Y = (v) => T + ((yMax - v) / (yMax - yMin)) * (H - T - B);
@@ -234,8 +233,7 @@ function drawTrend(rows) {
   for (let t = x0; X(t) < W - R - 90; t += 7 * DAY) { // 오른쪽 끝 날짜 글자와 겹치지 않는 데까지
     svg.append(mk("text", { x: X(t), y: H - 6, "text-anchor": "middle" }, shortDay(new Date(t).toISOString().slice(0, 10))));
   }
-  const endLabel = shortDay(new Date(x1).toISOString().slice(0, 10)) + (x1 === ms(TREND_END) ? " 마감" : "");
-  svg.append(mk("text", { x: W - R, y: H - 6, "text-anchor": "end" }, endLabel));
+  svg.append(mk("text", { x: W - R, y: H - 6, "text-anchor": "end" }, shortDay(pts[pts.length - 1].day)));
 
   const px = (p) => X(ms(p.day)), py = (p) => Y(rate(p));
   // 그날 명부에 적힌 인원
