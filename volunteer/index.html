@@ -10,6 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="volunteer.css?v=20261122a" />
+  <link rel="stylesheet" href="../go40.css?v=20261201a" />
 </head>
 <body>
   <header class="top">
@@ -22,6 +23,15 @@
   </header>
 
   <main class="wrap">
+    <!-- 동의율 40% 공지: 홈 맨 위 빨간 띠와 같은 내용, 글만 (../go40.css, 12-01) -->
+    <section class="go40 go40-box" aria-label="동의율 40%가 넘으면 국토부에 바로 제출">
+      <div class="go40-wrap">
+        <p class="go40-h1"><span>동의율 <b>40%</b> 넘으면</span></p>
+        <p class="go40-h2">구청 절차 건너뛰고 <b>국토부에 바로 제출</b></p>
+      </div>
+      <div class="go40-foot"><p><span>추진위 계획 · 행정 속도를 높일 수 있습니다</span><span id="go40-now">지금 집계 중</span></p></div>
+    </section>
+
     <section class="summary" aria-label="전체 요약">
       <div class="tile main"><span class="tile-label">전체 동의율</span><strong id="total-rate">–</strong><span class="stamp" id="stamp" hidden>1차<br>달성</span><span class="goal" id="goal" aria-hidden="true"><b class="goal-done" id="goal-done"></b><b class="goal-fill" id="goal-fill"></b><i class="goal-tick" id="goal-tick"></i></span><span class="goal-cap" id="goal-cap">1차 목표 30% 이상</span></div>
       <div class="tile"><span class="tile-label">동의 / 소유자</span><strong id="total-count">–</strong></div>
@@ -105,7 +115,7 @@
     </p>
   </main>
 
-  <script src="core.js?v=20261130a"></script>
-  <script src="app.js?v=20261201a"></script>
+  <script src="core.js?v=20261201a"></script>
+  <script src="app.js?v=20261201b"></script>
 </body>
 </html>

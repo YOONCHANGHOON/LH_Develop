@@ -38,8 +38,25 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="style.css?v=20261201a" />
   <link rel="stylesheet" href="cheer/cheer.css?v=20261122b" />
+  <link rel="stylesheet" href="go40.css?v=20261201a" />
 </head>
 <body>
+
+  <!-- 동의율 40% 빨간 띠: 급행열차가 구청을 통과해 국토부로. 글은 고정, 열차만 움직인다 (go40.css, 12-01) -->
+  <section class="go40" aria-label="동의율 40%가 넘으면 국토부에 바로 제출">
+    <div class="go40-wrap">
+      <p class="go40-h1"><span>동의율 <b>40%</b> 넘으면</span><span class="go40-plan">추진위 계획</span></p>
+      <p class="go40-h2">구청 절차 건너뛰고 <b>국토부에 바로 제출</b></p>
+      <div class="go40-sc" aria-hidden="true">
+        <i class="go40-rail"></i>
+        <span class="go40-st" style="left:12%">동의서</span>
+        <span class="go40-st off" style="left:47%"><i class="wait">구청</i><i class="pass">통과!</i></span>
+        <span class="go40-st end" style="left:81%">국토부</span>
+        <span class="go40-run"><svg viewBox="0 0 120 46" focusable="false"><path d="M4 8Q4 3 10 3H92Q108 3 115 20L117 30Q118 36 112 36H8Q4 36 4 32Z" fill="#fff"/><path d="M4 20H114L117.5 32H4Z" fill="#ffc400"/><path d="M94 8Q104 9 109 19H94Z" fill="#12314f"/><rect x="11" y="8" width="14" height="10" rx="2" fill="#12314f"/><rect x="31" y="8" width="14" height="10" rx="2" fill="#12314f"/><rect x="51" y="8" width="14" height="10" rx="2" fill="#12314f"/><rect x="71" y="8" width="14" height="10" rx="2" fill="#12314f"/><circle cx="24" cy="39" r="4" fill="#222"/><circle cx="40" cy="39" r="4" fill="#222"/><circle cx="82" cy="39" r="4" fill="#222"/><circle cx="98" cy="39" r="4" fill="#222"/><text x="12" y="30" font-size="11.5" font-weight="900" fill="#7a0913">40% 급행</text></svg></span>
+      </div>
+    </div>
+    <div class="go40-foot"><p><span>행정 속도를 높일 수 있습니다</span><span id="go40-now">지금 집계 중</span></p></div>
+  </section>
 
   <!-- 동의율 30% 축하 띠: 전체 동의율이 30% 이상일 때만 cheer/cheer.js 가 채워서 보인다 (11-22) -->
   <div id="cheer" class="cheer-band" hidden></div>
@@ -1003,7 +1020,7 @@
     </div>
   </footer>
 
-  <script src="volunteer/core.js?v=20261130a"></script>
+  <script src="volunteer/core.js?v=20261201a"></script>
   <script src="cheer/cheer.js?v=20261122b" defer></script>
   <script>
     // Scroll reveal
@@ -1051,10 +1068,12 @@
       fetchRates().then(function (d) {
         var sum = totals(d.rows, d.tally);
         if (sum.total) now.textContent = fmt(sum.agree / sum.total * 100);
+        // 맨 위 빨간 띠의 '지금 N% · N명 남음'
+        if (sum.total) document.getElementById('go40-now').innerHTML = leftText(sum.agree, sum.total);
         // 30% 축하 띠(cheer/cheer.js)가 같은 숫자로 판단하게 넘겨준다
         window.CONSENT = { a: sum.agree, t: sum.total };
         window.dispatchEvent(new Event('consent-rate'));
-      }).catch(function () { now.textContent = '(불러오지 못함)'; });
+      }).catch(function () { now.textContent = '(불러오지 못함)'; document.getElementById('go40-now').textContent = ''; });
     })();
 
     // Share button
