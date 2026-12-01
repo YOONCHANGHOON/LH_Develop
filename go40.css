@@ -1,4 +1,4 @@
-/* 동의율 40% 빨간 띠: 홈 맨 위(급행열차)와 동의 현황 페이지(글만)가 같이 쓴다 (12-01)
+/* 동의율 40% 빨간 띠: 홈 맨 위(급행열차)와 동의 현황 페이지(열차 없음)가 같이 쓴다 (12-01, 속보·문답 12-02)
    글은 처음부터 끝까지 그대로 있고 열차만 움직인다. 띠가 나타나거나 커지는 움직임은 없다(화면이 밀리지 않게) */
 .go40 { overflow: hidden; color: #fff; background: linear-gradient(#dd1128, #bf0c20); }
 .go40 p { margin: 0; }
@@ -6,11 +6,29 @@
 .go40-h1 { font-size: clamp(16px, 5vw, 21px); font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; word-break: keep-all; }
 .go40-h1 b { font-size: 1.45em; font-weight: 900; color: #ffe14d; }
 .go40-h2 { font-size: clamp(20px, 6.6vw, 28px); font-weight: 900; line-height: 1.35; letter-spacing: -0.03em; color: #ffe14d; word-break: keep-all; }
-.go40-cap { padding: 1px 0 8px; font-size: 14px; font-weight: 700; line-height: 1.4; }
 .go40-foot { background: #8e0d1b; }
 .go40-foot p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; max-width: 880px; margin: 0 auto; padding: 0 14px 7px; font-size: 13.5px; font-weight: 600; line-height: 1.5; letter-spacing: -0.02em; }
 .go40-foot .go40-help { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 6px; padding: 5px 14px 0; font-size: clamp(16px, 4.9vw, 19px); font-weight: 800; }
 .go40-foot b { font-weight: 800; color: #ffe14d; }
+
+/* 왼쪽 위 '속보 좋은 소식' 표시(뉴스 자막 모양) */
+.go40 .go40-news { display: flex; width: max-content; height: 36px; margin: 0 0 7px 3px; font-size: 18px; font-weight: 900; line-height: 36px; letter-spacing: -0.02em; transform: skewX(-8deg); box-shadow: 0 3px 0 #7a0913; }
+.go40-news span { display: flex; align-items: center; gap: 5px; padding: 0 11px 0 8px; color: #c70d23; background: #fff; }
+.go40-news b { padding: 0 13px 0 11px; font-weight: 900; color: #3a0308; background: #ffe14d; }
+.go40-news svg { flex: none; width: 27px; height: 27px; transform: skewX(8deg); }
+
+/* 말풍선 문답 */
+.go40-talk { max-width: 440px; padding: 6px 0 11px; color: #191919; font-size: clamp(14px, 4.1vw, 16px); line-height: 1.4; letter-spacing: -0.03em; word-break: keep-all; }
+.go40-ask, .go40-say { position: relative; width: fit-content; padding: 7px 11px; border-radius: 13px; font-weight: 800; }
+.go40 .go40-ask { margin: 0 4px 0 auto; background: #fee500; }
+.go40-say { background: #fff; }
+.go40-ask::after, .go40-say::before { content: ''; position: absolute; top: 7px; border: solid transparent; }
+.go40-ask::after { right: -5px; border-width: 0 0 8px 8px; border-left-color: #fee500; }
+.go40-say::before { left: -5px; border-width: 0 8px 8px 0; border-right-color: #fff; }
+.go40-ans { display: flex; gap: 7px; align-items: flex-start; margin-top: 7px; }
+.go40-ans svg { flex: none; width: 44px; height: 44px; border-radius: 16px; }
+.go40 .go40-name { margin: 0 0 3px; font-size: 13px; font-weight: 700; line-height: 1.2; color: #fff; }
+.go40-box .go40-talk { padding-top: 9px; font-size: clamp(13.5px, 3.7vw, 16px); }
 
 /* 동의 현황 페이지: 본문 폭 안의 둥근 공지 상자 */
 .go40-box { margin: 16px 0 0; border-radius: 12px; }
@@ -37,7 +55,7 @@
 .go40-st.off i { position: absolute; left: 0; right: 0; font-style: normal; }
 .go40-st.off .pass { color: #ffe14d; }
 .go40-st.end { color: #7a0913; background: #ffe14d; }
-/* 5초마다 한 번: 들어옴 → 동의서역 잠깐 → 구청 통과 → 국토부역 잠깐 → 나감. 서 있을 때도 살짝 덜컹거린다 */
+/* 5초마다 한 번: 들어옴 → 동의서역 잠깐 → 40% 지남 → 국토부역 잠깐 → 나감. 서 있을 때도 살짝 덜컹거린다 */
 .go40-run { position: absolute; left: 0; right: 0; top: 34px; transform: translateX(81%); animation: go40Run 5s infinite both; }
 .go40-run svg { position: relative; left: -83px; display: block; width: 130px; height: 48px; animation: go40Bob .5s ease-in-out infinite alternate; }
 .go40-run::before { content: ''; position: absolute; left: -158px; top: 8px; width: 72px; height: 26px; opacity: 0; animation: go40Spd 5s infinite; background: linear-gradient(#ffd0d4, #ffd0d4) 20px 0 / 52px 3px no-repeat, linear-gradient(#ffd0d4, #ffd0d4) 0 11px / 72px 3px no-repeat, linear-gradient(#ffd0d4, #ffd0d4) 34px 22px / 38px 3px no-repeat; }
