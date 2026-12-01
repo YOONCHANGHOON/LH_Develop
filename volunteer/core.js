@@ -53,6 +53,11 @@ const SMALL = 10;
 const shown = (r) => has(r) && !(r.total < SMALL && (r.agree === 0 || r.agree >= r.total));
 const pct = (r) => (r.total ? (r.agree / r.total) * 100 : 0);
 const fmt = (n) => (Math.round(n * 10) / 10).toString() + "%";
+// 40% 빨간 띠의 오른쪽 글(홈·동의 현황 페이지 공용): 지금 33.8% · 95명 남음
+const leftText = (agree, total) => {
+  const left = Math.ceil((total * TARGET) / 100) - agree;
+  return `지금 <b>${fmt((agree / total) * 100)}</b> · ` + (left > 0 ? `<b>${left}명</b> 남음` : `<b>${TARGET}% 달성</b>`);
+};
 
 // 우리 집 동의율 찾기: 지번이나 도로명 주소 → 구역(addr.json 대응표) → 그 구역 동의율.
 // 집별 동의 여부는 다루지 않고, 소유자가 적은 구역의 0%·100%는 지도와 똑같이 가린다.

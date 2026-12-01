@@ -176,6 +176,7 @@ function drawSummary(rows) {
   $("stamp").hidden = !passed;
   $("goal-cap").innerHTML = passed ? `<b class="gold">${TARGET1}% ✓</b> · 다음 <b>${TARGET}%</b>` : `1차 목표 ${TARGET1}% 이상`;
   $("total-count").textContent = total ? `${agree} / ${total}` : "–";
+  $("go40-now").innerHTML = total ? leftText(agree, total) : "";
   $("to-target").textContent = total ? `${Math.max(0, Math.ceil((total * TARGET) / 100) - agree)}명` : "–";
   if (DEMO) { $("updated").textContent = "데모 화면 · 실제 데이터가 아닙니다"; return; }
   const t = TALLY, last = t.points[t.points.length - 1];

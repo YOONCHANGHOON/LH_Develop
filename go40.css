@@ -1,0 +1,62 @@
+/* 동의율 40% 빨간 띠: 홈 맨 위(급행열차)와 동의 현황 페이지(글만)가 같이 쓴다 (12-01)
+   글은 처음부터 끝까지 그대로 있고 열차만 움직인다. 띠가 나타나거나 커지는 움직임은 없다(화면이 밀리지 않게) */
+.go40 { overflow: hidden; color: #fff; background: linear-gradient(#dd1128, #bf0c20); }
+.go40 p { margin: 0; }
+.go40-wrap { position: relative; max-width: 880px; margin: 0 auto; padding: 11px 14px 0; }
+.go40-h1 { font-size: clamp(16px, 5vw, 21px); font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; word-break: keep-all; }
+.go40-h1 b { font-size: 1.45em; font-weight: 900; color: #ffe14d; }
+.go40-h2 { font-size: clamp(20px, 6.6vw, 28px); font-weight: 900; line-height: 1.35; letter-spacing: -0.03em; color: #ffe14d; word-break: keep-all; }
+.go40-cap { padding: 1px 0 8px; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.go40-foot { background: #8e0d1b; }
+.go40-foot p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; max-width: 880px; margin: 0 auto; padding: 0 14px 7px; font-size: 13.5px; font-weight: 600; line-height: 1.5; letter-spacing: -0.02em; }
+.go40-foot .go40-help { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 6px; padding: 5px 14px 0; font-size: clamp(16px, 4.9vw, 19px); font-weight: 800; }
+.go40-foot b { font-weight: 800; color: #ffe14d; }
+
+/* 동의 현황 페이지: 본문 폭 안의 둥근 공지 상자 */
+.go40-box { margin: 16px 0 0; border-radius: 12px; }
+.go40-box .go40-h1 { font-size: clamp(14.5px, 4.9vw, 21px); }
+.go40-box .go40-foot .go40-help { font-size: clamp(14.5px, 4.6vw, 19px); }
+.go40-box .go40-kachi { width: 54px; height: 37px; }
+.go40-box .go40-h2 { font-size: clamp(17px, 6.2vw, 28px); }
+
+/* 윙크하는 까치: 3.6초마다 한쪽 눈을 찡긋 */
+.go40-kachi { flex: none; width: 62px; height: 42px; }
+.go40-kachi .face { transform-box: view-box; transform-origin: 32px 44px; animation: go40Tilt 3.6s ease-in-out infinite; }
+.go40-kachi .open { animation: go40Open 3.6s infinite; }
+.go40-kachi .shut { animation: go40Shut 3.6s infinite; }
+.go40-kachi .star { animation: go40Shut 3.6s infinite; }
+@keyframes go40Tilt { 0%, 44%, 84%, 100% { transform: none; } 52%, 76% { transform: rotate(-6deg); } }
+@keyframes go40Open { 0%, 48%, 80%, 100% { opacity: 1; } 50%, 78% { opacity: 0; } }
+@keyframes go40Shut { 0%, 48%, 80%, 100% { opacity: 0; } 50%, 78% { opacity: 1; } }
+
+/* 급행열차 */
+.go40-sc { position: relative; height: 84px; margin: 0 -14px; overflow: hidden; }
+.go40-rail { position: absolute; left: 0; right: 0; top: 76px; height: 5px; background: repeating-linear-gradient(90deg, #ffb3b9 0 14px, #8e0d1b 14px 18px); }
+.go40-st { position: absolute; top: 4px; min-width: 60px; height: 25px; padding: 0 8px; text-align: center; font-size: 14.5px; font-weight: 900; line-height: 25px; color: #a50d1e; background: #fff; border-radius: 6px; transform: translateX(-50%); white-space: nowrap; }
+.go40-st.off { color: #ffd9dc; background: #8e0d1b; outline: 1.5px dashed #ff9aa2; outline-offset: -1.5px; }
+.go40-st.off i { position: absolute; left: 0; right: 0; font-style: normal; }
+.go40-st.off .pass { color: #ffe14d; }
+.go40-st.end { color: #7a0913; background: #ffe14d; }
+/* 5초마다 한 번: 들어옴 → 동의서역 잠깐 → 구청 통과 → 국토부역 잠깐 → 나감. 서 있을 때도 살짝 덜컹거린다 */
+.go40-run { position: absolute; left: 0; right: 0; top: 34px; transform: translateX(81%); animation: go40Run 5s infinite both; }
+.go40-run svg { position: relative; left: -83px; display: block; width: 130px; height: 48px; animation: go40Bob .5s ease-in-out infinite alternate; }
+.go40-run::before { content: ''; position: absolute; left: -158px; top: 8px; width: 72px; height: 26px; opacity: 0; animation: go40Spd 5s infinite; background: linear-gradient(#ffd0d4, #ffd0d4) 20px 0 / 52px 3px no-repeat, linear-gradient(#ffd0d4, #ffd0d4) 0 11px / 72px 3px no-repeat, linear-gradient(#ffd0d4, #ffd0d4) 34px 22px / 38px 3px no-repeat; }
+@keyframes go40Run {
+  0% { transform: translateX(-20%); animation-timing-function: ease-out; }
+  12%, 16% { transform: translateX(19%); animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  54%, 80% { transform: translateX(81%); animation-timing-function: ease-in; }
+  100% { transform: translateX(130%); }
+}
+@keyframes go40Bob { from { transform: none; } to { transform: translateY(-1.5px); } }
+@keyframes go40Spd { 0%, 20%, 50%, 82%, 100% { opacity: 0; } 27%, 40%, 94% { opacity: .85; } }
+.go40-st.off .wait { animation: go40Wait 5s infinite both; }
+.go40-st.off .pass { animation: go40Pass 5s infinite both; }
+@keyframes go40Wait { 0%, 28% { opacity: 1; } 30%, 99.9% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes go40Pass { 0%, 28% { opacity: 0; } 30%, 99.9% { opacity: 1; } 100% { opacity: 0; } }
+/* 움직임 줄이기: 국토부에 도착한 장면으로 멈춤 */
+@media (prefers-reduced-motion: reduce) {
+  .go40-run, .go40-run svg, .go40-run::before, .go40-st.off .wait, .go40-st.off .pass { animation: none; }
+  .go40-st.off .wait { opacity: 0; }
+  .go40-kachi * { animation: none; }
+  .go40-kachi .open { opacity: 0; }
+}
